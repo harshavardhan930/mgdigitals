@@ -25,10 +25,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const mainNav = document.querySelector('.main-nav');
 
   if (navToggle && mainNav) {
-    navToggle.addEventListener('click', () => {
+    const closeNav = () => {
+      mainNav.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    navToggle.addEventListener('click', (event) => {
+      event.stopPropagation();
       const isOpen = mainNav.classList.toggle('open');
       navToggle.setAttribute('aria-expanded', String(isOpen));
     });
+
+    // close after choosing a link, tapping outside, pressing Esc, or resizing to desktop
+    mainNav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) closeNav();
+    });
+    document.addEventListener('click', (event) => {
+      if (!mainNav.contains(event.target) && !navToggle.contains(event.target)) closeNav();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeNav();
+    });
+    window.matchMedia('(min-width: 981px)').addEventListener('change', closeNav);
   }
 
   const dotMenuToggle = document.querySelector('.dot-menu-toggle');
